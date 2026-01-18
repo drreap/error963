@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error 963</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #888;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            padding: 40px;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .error-code {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            color: #555;
+        }
+        
+        p {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #777;
+        }
+        
+        .inputs {
+            margin: 40px 0;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #888;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #555;
+        }
+        
+        button {
+            background: #222;
+            color: #888;
+            border: 1px solid #333;
+            padding: 12px 25px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            font-size: 1em;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #2a2a2a;
+            border-color: #555;
+        }
+        
+        .success {
+            background: #1a3a1a;
+            border: 1px solid #2a5a2a;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            color: #4a8a4a;
+        }
+        
+        .error {
+            background: #3a1a1a;
+            border: 1px solid #5a2a2a;
+            color: #8a4a4a;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .session {
+            font-size: 0.8em;
+            color: #555;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #222;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>963</h1>
+        <div class="error-code">Error 963: Not Allowed</div>
+        <p>The page you are looking for cannot be accessed.</p>
+        
+        <div class="inputs">
+            <input type="text" id="part1" placeholder="Part 1">
+            <input type="text" id="part2" placeholder="Part 2">
+            <input type="text" id="part3" placeholder="Part 3">
+            <button onclick="checkFlag()">Submit</button>
+        </div>
+        
+        <div id="success" class="success">
+            Access Granted<br>
+            Flag: <span id="complete-flag"></span>
+        </div>
+        
+        <div id="error" class="error">
+            Access Denied
+        </div>
+        
+        <div class="session">
+            Session: <span id="session-display"></span>
+        </div>
+    </div>
+    
+    <script>
+        // Generate unique session ID for this user
+        function generateSessionId() {
+            return Math.random().toString(36).substr(2, 12).toUpperCase();
+        }
+        
+        // Simple hash function to generate consistent values from session ID
+        function hashCode(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash = hash & hash;
+            }
+            return Math.abs(hash);
+        }
+        
+        // Generate unique parts based on session ID
+        let sessionId = generateSessionId();
+        let hash = hashCode(sessionId);
+        
+        // Generate unique values
+        let uniqueNum1 = (hash % 9000) + 1000;
+        let uniqueNum2 = ((hash * 7) % 9000) + 1000;
+        let uniqueNum3 = ((hash * 13) % 9000) + 1000;
+        
+        const parts = {
+            part1: `SEC${uniqueNum1}`,
+            part2: `KEY${uniqueNum2}`,
+            part3: `END${uniqueNum3}`
+        };
+        
+        // Store for verification
+        const expectedFlag = `CTF{${parts.part1}_${parts.part2}_${parts.part3}}`;
+        
+        // Display session ID
+        document.getElementById('session-display').textContent = sessionId;
+        
+        // Encode part2 for the Base64 challenge
+        const encodedPart2 = btoa(parts.part2);
+        
+        // Challenge 3 function
+        function revealPart3() {
+            console.log("Part 3: " + parts.part3);
+            return parts.part3;
+        }
+        
+        function checkFlag() {
+            const input1 = document.getElementById('part1').value.trim();
+            const input2 = document.getElementById('part2').value.trim();
+            const input3 = document.getElementById('part3').value.trim();
+            
+            if (input1 === parts.part1 && input2 === parts.part2 && input3 === parts.part3) {
+                document.getElementById('complete-flag').textContent = expectedFlag;
+                document.getElementById('success').style.display = 'block';
+                document.getElementById('error').style.display = 'none';
+                
+                console.log("ACCESS GRANTED");
+                console.log("Flag: " + expectedFlag);
+            } else {
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('success').style.display = 'none';
+            }
+        }
+        
+        // Console hint
+        console.log("963");
+    </script>
+    
+    <!-- Part 1: Hidden in HTML -->
+    <div style="display:none;" data-secret="${parts.part1}" id="hidden-data"></div>
+    
+    <script>
+        // Inject the actual secret
+        document.getElementById('hidden-data').setAttribute('data-secret', parts.part1);
+        
+        // Add comment with Part 1
+        const comment = document.createComment(` ${parts.part1} `);
+        document.body.appendChild(comment);
+        
+        // Add Part 2 encoded as page metadata
+        const meta = document.createElement('meta');
+        meta.name = 'encoded';
+        meta.content = encodedPart2;
+        document.head.appendChild(meta);
+    </script>
+</body>
+</html>
